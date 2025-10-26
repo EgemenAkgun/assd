@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  role      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Team {
+  id       String    @id @default(cuid())
+  name     String
+  slug     String    @unique
+  articles Article[]
+  videos   Video[]
+}
+
+model Tag {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  articleTags ArticleTag[]
+  videoTags   VideoTag[]
+}
+
+model Article {
+  id          String       @id @default(cuid())
+  title       String
+  content     String
+  summary     String?
+  slug        String       @unique
+  publishedAt DateTime     @default(now())
+  teamId      String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  team        Team         @relation(fields: [teamId], references: [id])
+  tags        ArticleTag[]
+}
+
+model Video {
+  id          String      @id @default(cuid())
+  title       String
+  url         String
+  slug        String      @unique
+  duration    Int?
+  thumbnail   String?
+  publishedAt DateTime    @default(now())
+  teamId      String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  transcript  Transcript?
+  team        Team        @relation(fields: [teamId], references: [id])
+  tags        VideoTag[]
+}
+
+model Transcript {
+  id      String @id @default(cuid())
+  text    String
+  videoId String @unique
+  video   Video  @relation(fields: [videoId], references: [id])
+}
+
+model ArticleTag {
+  articleId String
+  tagId     String
+  article   Article @relation(fields: [articleId], references: [id])
+  tag       Tag     @relation(fields: [tagId], references: [id])
+
+  @@id([articleId, tagId])
+}
+
+model VideoTag {
+  videoId String
+  tagId   String
+  tag     Tag    @relation(fields: [tagId], references: [id])
+  video   Video  @relation(fields: [videoId], references: [id])
+
+  @@id([videoId, tagId])
+}
